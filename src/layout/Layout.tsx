@@ -12,7 +12,7 @@ export function Layout() {
       <div className="flex min-h-0 flex-1">
         <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
         <main className="min-w-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-6xl px-6 py-8">
+          <div className="mx-auto h-full w-full max-w-6xl px-6 py-8">
             <Outlet />
           </div>
         </main>

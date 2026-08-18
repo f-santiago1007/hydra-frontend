@@ -8,10 +8,51 @@ export interface HeaderKV {
   value: string
 }
 
+export interface QueryParamKV {
+  id: string
+  key: string
+  value: string
+}
+
+export type AuthType = 'none' | 'bearer' | 'basic' | 'apiKey' | 'awsIam'
+
+export interface BasicAuthConfig {
+  username: string
+  password: string
+}
+
+export interface BearerAuthConfig {
+  token: string
+}
+
+export interface ApiKeyAuthConfig {
+  key: string
+  value: string
+  addTo: 'header' | 'query'
+}
+
+export interface AwsIamAuthConfig {
+  accessKeyId: string
+  secretAccessKey: string
+  region: string
+  service: string
+  sessionToken: string
+}
+
+export interface AuthConfig {
+  type: AuthType
+  basic: BasicAuthConfig
+  bearer: BearerAuthConfig
+  apiKey: ApiKeyAuthConfig
+  awsIam: AwsIamAuthConfig
+}
+
 export interface TestConfig {
   targetUrl: string
   method: HttpMethod
   headers: HeaderKV[]
+  queryParams: QueryParamKV[]
+  auth: AuthConfig
   body: string
   vus: number
   duration: number
@@ -68,4 +109,31 @@ export interface HistoryEntry {
   maxTps: number
   avgP90: number
   status: TestStatus
+}
+
+export interface AuthUser {
+  name: string
+  email: string
+}
+
+export interface LoginResult {
+  /** Present when login succeeds outright (MFA disabled or not required for this user). */
+  token?: string
+  user?: AuthUser
+  /** Present when the credentials were valid but an MFA challenge must be completed. */
+  mfaRequired?: boolean
+  mfaToken?: string
+}
+
+export interface MfaVerifyResult {
+  token: string
+  user: AuthUser
+}
+
+export interface RegisterResult {
+  ok: true
+}
+
+export interface PasswordResetResult {
+  ok: true
 }
