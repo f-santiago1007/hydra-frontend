@@ -1,5 +1,6 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import type { StatusCodeBreakdown } from '../../api/types'
+import { locale, t } from '../../i18n'
 
 const COLORS: Record<keyof StatusCodeBreakdown, string> = {
   '2xx': '#39ff14',
@@ -17,7 +18,7 @@ export function StatusCodeDonut({ data }: { data: StatusCodeBreakdown }) {
   if (total === 0) {
     return (
       <div className="flex h-[220px] items-center justify-center text-xs text-hidra-text-muted">
-        Awaiting first responses...
+        {t('dashboard.awaitingResponses')}
       </div>
     )
   }
@@ -52,8 +53,8 @@ export function StatusCodeDonut({ data }: { data: StatusCodeBreakdown }) {
         </PieChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-mono text-lg font-bold text-hidra-text">{total.toLocaleString()}</span>
-        <span className="text-[10px] uppercase tracking-wide text-hidra-text-muted">requests</span>
+        <span className="font-mono text-lg font-bold text-hidra-text">{total.toLocaleString(locale)}</span>
+        <span className="text-[10px] uppercase tracking-wide text-hidra-text-muted">{t('dashboard.requests')}</span>
       </div>
       <div className="mt-2 flex justify-center gap-4 text-xs">
         {chartData.map((entry) => (

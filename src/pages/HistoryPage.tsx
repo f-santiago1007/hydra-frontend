@@ -1,12 +1,13 @@
 import { Fragment, useEffect, useState } from 'react'
 import { ChevronDown, ChevronUp, History as HistoryIcon } from 'lucide-react'
+import { locale, t } from '../i18n'
 import { useTestStore } from '../store/testStore'
 import { StatusBadge } from '../components/StatusBadge'
 import { Card } from '../components/ui'
 
 function formatDate(iso: string) {
   const d = new Date(iso)
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
   })
@@ -27,9 +28,9 @@ export function HistoryPage() {
       <div>
         <h1 className="flex items-center gap-2 text-xl font-bold text-hidra-text">
           <HistoryIcon className="text-hidra-green" size={22} />
-          Test History
+          {t('history.title')}
         </h1>
-        <p className="mt-1 text-sm text-hidra-text-dim">Past strikes and their results.</p>
+        <p className="mt-1 text-sm text-hidra-text-dim">{t('history.subtitle')}</p>
       </div>
 
       <Card className="overflow-hidden">
@@ -37,13 +38,13 @@ export function HistoryPage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-hidra-border-soft text-xs uppercase tracking-wide text-hidra-text-muted">
-                <th className="px-5 py-3 font-medium">Date / Time</th>
-                <th className="px-5 py-3 font-medium">Target URL</th>
-                <th className="px-5 py-3 font-medium">VUs</th>
-                <th className="px-5 py-3 font-medium">Max TPS</th>
-                <th className="px-5 py-3 font-medium">Avg P90</th>
-                <th className="px-5 py-3 font-medium">Status</th>
-                <th className="px-5 py-3 font-medium text-right">Actions</th>
+                <th className="px-5 py-3 font-medium">{t('history.column.date')}</th>
+                <th className="px-5 py-3 font-medium">{t('history.column.targetUrl')}</th>
+                <th className="px-5 py-3 font-medium">{t('history.column.vus')}</th>
+                <th className="px-5 py-3 font-medium">{t('history.column.maxTps')}</th>
+                <th className="px-5 py-3 font-medium">{t('history.column.avgP90')}</th>
+                <th className="px-5 py-3 font-medium">{t('history.column.status')}</th>
+                <th className="px-5 py-3 font-medium text-right">{t('history.column.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -59,10 +60,10 @@ export function HistoryPage() {
                         {entry.targetUrl}
                       </td>
                       <td className="px-5 py-3 font-mono text-hidra-text-dim">
-                        {entry.vus.toLocaleString()}
+                        {entry.vus.toLocaleString(locale)}
                       </td>
                       <td className="px-5 py-3 font-mono text-hidra-green">
-                        {entry.maxTps.toLocaleString()}
+                        {entry.maxTps.toLocaleString(locale)}
                       </td>
                       <td className="px-5 py-3 font-mono text-hidra-text-dim">{entry.avgP90}ms</td>
                       <td className="px-5 py-3">
@@ -74,7 +75,7 @@ export function HistoryPage() {
                           onClick={() => setExpandedId(expanded ? null : entry.testId)}
                           className="inline-flex items-center gap-1 text-xs font-medium text-hidra-text-dim hover:text-hidra-green"
                         >
-                          View Details
+                          {t('history.viewDetails')}
                           {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                         </button>
                       </td>
@@ -84,19 +85,19 @@ export function HistoryPage() {
                         <td colSpan={7} className="px-5 py-4">
                           <div className="grid grid-cols-2 gap-x-8 gap-y-2 font-mono text-xs sm:grid-cols-4">
                             <div>
-                              <div className="text-hidra-text-muted">Test ID</div>
+                              <div className="text-hidra-text-muted">{t('history.detail.testId')}</div>
                               <div className="text-hidra-text">{entry.testId}</div>
                             </div>
                             <div>
-                              <div className="text-hidra-text-muted">Target</div>
+                              <div className="text-hidra-text-muted">{t('history.detail.target')}</div>
                               <div className="text-hidra-text">{entry.targetUrl}</div>
                             </div>
                             <div>
-                              <div className="text-hidra-text-muted">Peak Throughput</div>
+                              <div className="text-hidra-text-muted">{t('history.detail.peakThroughput')}</div>
                               <div className="text-hidra-green">{entry.maxTps} req/s</div>
                             </div>
                             <div>
-                              <div className="text-hidra-text-muted">Avg P90 Latency</div>
+                              <div className="text-hidra-text-muted">{t('history.detail.avgP90')}</div>
                               <div className="text-hidra-text">{entry.avgP90}ms</div>
                             </div>
                           </div>
@@ -112,11 +113,11 @@ export function HistoryPage() {
 
         {historyLoaded && history.length === 0 && (
           <div className="px-5 py-12 text-center text-sm text-hidra-text-dim">
-            No tests have been run yet.
+            {t('history.empty')}
           </div>
         )}
         {!historyLoaded && (
-          <div className="px-5 py-12 text-center text-sm text-hidra-text-dim">Loading history...</div>
+          <div className="px-5 py-12 text-center text-sm text-hidra-text-dim">{t('history.loading')}</div>
         )}
       </Card>
     </div>

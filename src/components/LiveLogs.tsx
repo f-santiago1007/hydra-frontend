@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { TerminalSquare } from 'lucide-react'
+import { t } from '../i18n'
 
 export function LiveLogs({ logs }: { logs: string[] }) {
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -19,7 +20,7 @@ export function LiveLogs({ logs }: { logs: string[] }) {
         ref={scrollRef}
         className="h-56 overflow-y-auto px-4 py-3 font-mono text-xs leading-relaxed text-hidra-green/90"
       >
-        {logs.length === 0 && <div className="text-hidra-text-muted">Waiting for output...</div>}
+        {logs.length === 0 && <div className="text-hidra-text-muted">{t('dashboard.waitingOutput')}</div>}
         {logs.map((line, i) => (
           <div
             key={i}

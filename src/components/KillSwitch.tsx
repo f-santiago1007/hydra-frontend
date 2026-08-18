@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Skull } from 'lucide-react'
 import clsx from 'clsx'
+import { t } from '../i18n'
 
 interface KillSwitchProps {
   onConfirm: () => void
@@ -14,7 +15,7 @@ export function KillSwitch({ onConfirm, disabled, isAborting }: KillSwitchProps)
   if (confirming) {
     return (
       <div className="flex items-center gap-2">
-        <span className="text-xs font-medium text-hidra-red">Confirm abort?</span>
+        <span className="text-xs font-medium text-hidra-red">{t('kill.confirm')}</span>
         <button
           type="button"
           onClick={() => {
@@ -23,14 +24,14 @@ export function KillSwitch({ onConfirm, disabled, isAborting }: KillSwitchProps)
           }}
           className="rounded-md bg-hidra-red px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90"
         >
-          Yes, kill it
+          {t('kill.yes')}
         </button>
         <button
           type="button"
           onClick={() => setConfirming(false)}
           className="rounded-md border border-hidra-border px-3 py-2 text-xs font-medium text-hidra-text-dim hover:text-hidra-text"
         >
-          Cancel
+          {t('kill.cancel')}
         </button>
       </div>
     )
@@ -48,7 +49,7 @@ export function KillSwitch({ onConfirm, disabled, isAborting }: KillSwitchProps)
       )}
     >
       <Skull size={16} />
-      {isAborting ? 'Aborting...' : 'ABORT TEST'}
+      {isAborting ? t('kill.aborting') : t('kill.abort')}
     </button>
   )
 }

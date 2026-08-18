@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
-import { ChevronsLeft, ChevronsRight, Crosshair, History, LineChart } from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, Crosshair, History, LayoutGrid, LineChart } from 'lucide-react'
 import clsx from 'clsx'
+import { t } from '../i18n'
 import { useTestStore } from '../store/testStore'
 
 interface SidebarProps {
@@ -9,9 +10,12 @@ interface SidebarProps {
 }
 
 const navItems = [
-  { to: '/setup', label: 'New Test', icon: Crosshair },
-  { to: '/dashboard', label: 'Active Test', icon: LineChart },
-  { to: '/history', label: 'History', icon: History },
+  // `end` on the index route only — without it "/" prefix-matches every path
+  // and the Home item would stay highlighted on every page.
+  { to: '/', label: t('nav.home'), icon: LayoutGrid, end: true },
+  { to: '/setup', label: t('nav.newTest'), icon: Crosshair },
+  { to: '/dashboard', label: t('nav.activeTest'), icon: LineChart },
+  { to: '/history', label: t('nav.history'), icon: History },
 ]
 
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
@@ -26,10 +30,11 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       )}
     >
       <nav className="flex-1 space-y-1 p-3">
-        {navItems.map(({ to, label, icon: Icon }) => (
+        {navItems.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
+            end={end}
             className={({ isActive: linkActive }) =>
               clsx(
                 'group relative flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
@@ -59,7 +64,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         className="m-3 flex items-center justify-center gap-2 rounded-md border border-hidra-border py-2 text-xs font-medium text-hidra-text-dim transition-colors hover:border-hidra-green-dim hover:text-hidra-green"
       >
         {collapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
-        {!collapsed && <span>Collapse</span>}
+        {!collapsed && <span>{t('nav.collapse')}</span>}
       </button>
     </aside>
   )
