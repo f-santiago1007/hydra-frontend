@@ -1,12 +1,13 @@
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
+import { Cell, Pie, PieChart } from 'recharts'
 import type { StatusCodeBreakdown } from '../../api/types'
 import { locale, t } from '../../i18n'
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '../ui/chart'
 
-const COLORS: Record<keyof StatusCodeBreakdown, string> = {
-  '2xx': '#39ff14',
-  '4xx': '#ffb020',
-  '5xx': '#ff2b45',
-}
+const chartConfig = {
+  '2xx': { label: '2xx', color: 'var(--color-chart-1)' },
+  '4xx': { label: '4xx', color: 'var(--color-chart-3)' },
+  '5xx': { label: '5xx', color: 'var(--color-chart-4)' },
+} satisfies ChartConfig
 
 export function StatusCodeDonut({ data }: { data: StatusCodeBreakdown }) {
   const total = data['2xx'] + data['4xx'] + data['5xx']
@@ -25,7 +26,7 @@ export function StatusCodeDonut({ data }: { data: StatusCodeBreakdown }) {
 
   return (
     <div className="relative">
-      <ResponsiveContainer width="100%" height={220}>
+      <ChartContainer config={chartConfig} className="h-[220px]">
         <PieChart>
           <Pie
             data={chartData}
@@ -38,20 +39,12 @@ export function StatusCodeDonut({ data }: { data: StatusCodeBreakdown }) {
             stroke="none"
           >
             {chartData.map((entry) => (
-              <Cell key={entry.name} fill={COLORS[entry.name as keyof StatusCodeBreakdown]} />
+              <Cell key={entry.name} fill={`var(--color-${entry.name})`} />
             ))}
           </Pie>
-          <Tooltip
-            contentStyle={{
-              background: '#10151c',
-              border: '1px solid #1e2733',
-              borderRadius: 6,
-              fontSize: 12,
-            }}
-            itemStyle={{ color: '#d3dce6' }}
-          />
+          <ChartTooltip content={<ChartTooltipContent hideLabel />} />
         </PieChart>
-      </ResponsiveContainer>
+      </ChartContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
         <span className="font-mono text-lg font-bold text-hidra-text">{total.toLocaleString(locale)}</span>
         <span className="text-[10px] uppercase tracking-wide text-hidra-text-muted">{t('dashboard.requests')}</span>
@@ -61,7 +54,7 @@ export function StatusCodeDonut({ data }: { data: StatusCodeBreakdown }) {
           <div key={entry.name} className="flex items-center gap-1.5">
             <span
               className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: COLORS[entry.name as keyof StatusCodeBreakdown] }}
+              style={{ backgroundColor: `var(--color-${entry.name})` }}
             />
             <span className="text-hidra-text-dim">{entry.name}</span>
             <span className="font-mono text-hidra-text-muted">{entry.value}</span>

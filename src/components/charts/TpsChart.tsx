@@ -1,44 +1,51 @@
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import type { TpsPoint } from '../../api/types'
-import { ChartTooltip } from './ChartTooltip'
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '../ui/chart'
+
+const chartConfig = {
+  tps: {
+    label: 'TPS',
+    color: 'var(--color-chart-1)',
+  },
+} satisfies ChartConfig
 
 export function TpsChart({ data }: { data: TpsPoint[] }) {
   return (
-    <ResponsiveContainer width="100%" height={220}>
+    <ChartContainer config={chartConfig} className="h-[220px]">
       <AreaChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
         <defs>
           <linearGradient id="tpsFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#39ff14" stopOpacity={0.35} />
-            <stop offset="100%" stopColor="#39ff14" stopOpacity={0} />
+            <stop offset="0%" stopColor="var(--color-tps)" stopOpacity={0.35} />
+            <stop offset="100%" stopColor="var(--color-tps)" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid stroke="#1e2733" strokeDasharray="3 3" vertical={false} />
+        <CartesianGrid stroke="var(--color-hidra-border)" strokeDasharray="3 3" vertical={false} />
         <XAxis
           dataKey="t"
           tickFormatter={(t) => `${t}s`}
-          stroke="#46525f"
-          tick={{ fontSize: 11, fill: '#6b7887' }}
+          stroke="var(--color-hidra-text-muted)"
+          tick={{ fontSize: 11, fill: 'var(--color-hidra-text-dim)' }}
           tickLine={false}
-          axisLine={{ stroke: '#1e2733' }}
+          axisLine={{ stroke: 'var(--color-hidra-border)' }}
         />
         <YAxis
-          stroke="#46525f"
-          tick={{ fontSize: 11, fill: '#6b7887' }}
+          stroke="var(--color-hidra-text-muted)"
+          tick={{ fontSize: 11, fill: 'var(--color-hidra-text-dim)' }}
           tickLine={false}
           axisLine={false}
           width={40}
         />
-        <Tooltip content={<ChartTooltip unit=" req/s" />} />
+        <ChartTooltip content={<ChartTooltipContent unit=" req/s" />} />
         <Area
           type="monotone"
           dataKey="tps"
           name="TPS"
-          stroke="#39ff14"
+          stroke="var(--color-tps)"
           strokeWidth={2}
           fill="url(#tpsFill)"
           isAnimationActive={false}
         />
       </AreaChart>
-    </ResponsiveContainer>
+    </ChartContainer>
   )
 }

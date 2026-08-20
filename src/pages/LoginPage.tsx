@@ -14,6 +14,7 @@ const POST_LOGIN_ROUTE = '/'
 
 interface LocationState {
   registered?: boolean
+  passwordReset?: boolean
   email?: string
 }
 
@@ -23,7 +24,7 @@ function CredentialsStep() {
   const clearError = useAuthStore((s) => s.clearError)
   // Stays true through the outgoing view transition, so the button keeps its
   // pending label instead of snapping back to the idle one in the frozen snapshot.
-  const isLeaving = useAuthStore((s) => s.isSubmitting || s.token !== null)
+  const isLeaving = useAuthStore((s) => s.isSubmitting || s.status === 'authenticated')
   const location = useLocation()
   const locationState = location.state as LocationState | null
 
@@ -44,10 +45,10 @@ function CredentialsStep() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" onChange={clearError}>
-      {locationState?.registered && (
+      {(locationState?.registered || locationState?.passwordReset) && (
         <div className="flex items-center gap-2 rounded-md border border-hidra-green-dim/40 bg-hidra-green-bg px-3 py-2 text-xs text-hidra-green">
           <CircleCheck size={14} className="shrink-0" />
-          <span>{t('login.registered')}</span>
+          <span>{t(locationState.registered ? 'login.registered' : 'login.passwordReset')}</span>
         </div>
       )}
 
@@ -151,7 +152,8 @@ function MfaStep() {
   const verifyMfa = useAuthStore((s) => s.verifyMfa)
   const cancelMfa = useAuthStore((s) => s.cancelMfa)
   const error = useAuthStore((s) => s.error)
-  const isLeaving = useAuthStore((s) => s.isSubmitting || s.token !== null)
+  const mfaStep = useAuthStore((s) => s.mfaStep)
+  const isLeaving = useAuthStore((s) => s.isSubmitting || s.status === 'authenticated')
 
   const [code, setCode] = useState('')
 
@@ -165,7 +167,7 @@ function MfaStep() {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="flex items-center gap-2 rounded-md border border-hidra-green-dim/40 bg-hidra-green-bg px-3 py-2 text-xs text-hidra-green">
         <ShieldCheck size={14} className="shrink-0" />
-        <span>{t('login.mfaHint')}</span>
+        <span>{t(mfaStep === 'sms' ? 'login.mfaHintSms' : 'login.mfaHint')}</span>
       </div>
 
       <div>
@@ -210,13 +212,13 @@ function MfaStep() {
 }
 
 export function LoginPage() {
-  const token = useAuthStore((s) => s.token)
-  const mfaToken = useAuthStore((s) => s.mfaToken)
+  const status = useAuthStore((s) => s.status)
+  const mfaStep = useAuthStore((s) => s.mfaStep)
   const navigate = useNavigate()
-  const hadSessionOnMount = useRef(token !== null)
+  const hadSessionOnMount = useRef(status === 'authenticated')
 
   useEffect(() => {
-    if (!token) return
+    if (status !== 'authenticated') return
 
     // Always the home screen. Signing in deliberately does not resume whatever
     // route was open before — a stale URL restored by the browser would
@@ -249,11 +251,11 @@ export function LoginPage() {
     // `ready` then rejects with AbortError, which is expected and must not
     // surface as an unhandled rejection.
     transition.ready.catch(() => {})
-  }, [token, navigate])
+  }, [status, navigate])
 
   return (
-    <AuthShell glow title={mfaToken ? t('login.mfaTitle') : t('login.title')}>
-      {mfaToken ? <MfaStep /> : <CredentialsStep />}
+    <AuthShell glow title={mfaStep ? t('login.mfaTitle') : t('login.title')}>
+      {mfaStep ? <MfaStep /> : <CredentialsStep />}
     </AuthShell>
   )
 }

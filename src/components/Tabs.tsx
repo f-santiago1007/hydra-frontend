@@ -24,7 +24,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, variant = 'under
     <div
       role="tablist"
       className={clsx(
-        'flex shrink-0 gap-1 overflow-x-auto border-b border-hidra-border-soft',
+        'scrollbar-none flex shrink-0 gap-1 overflow-x-auto border-b border-hidra-border-soft',
         solid ? 'p-2' : 'px-2',
       )}
     >

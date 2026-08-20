@@ -6,12 +6,14 @@ export interface HeaderKV {
   id: string
   key: string
   value: string
+  enabled: boolean
 }
 
 export interface QueryParamKV {
   id: string
   key: string
   value: string
+  enabled: boolean
 }
 
 export type AuthType = 'none' | 'bearer' | 'basic' | 'apiKey' | 'awsIam'
@@ -122,7 +124,6 @@ export interface LoginResult {
   user?: AuthUser
   /** Present when the credentials were valid but an MFA challenge must be completed. */
   mfaRequired?: boolean
-  mfaToken?: string
 }
 
 export interface MfaVerifyResult {

@@ -8,6 +8,8 @@ interface HackerTitleProps {
   className?: string
   /** Neon text-shadow on locked letters — reserved for the login title */
   glow?: boolean
+  /** Locked-letter color and glow tint. Defaults to the brand green. */
+  tone?: 'green' | 'red'
   /** ms between scramble frames */
   scrambleSpeed?: number
   /** ms between each letter locking into place */
@@ -36,6 +38,7 @@ export function HackerTitle({
   text,
   className,
   glow = false,
+  tone = 'green',
   scrambleSpeed = 35,
   revealInterval = 180,
 }: HackerTitleProps) {
@@ -125,8 +128,8 @@ export function HackerTitle({
             key={i}
             className={clsx(
               'transition-colors duration-150',
-              i < lockedCount ? 'text-hidra-green' : 'text-hidra-text-dim',
-              i < lockedCount && glow && 'hacker-glow',
+              i < lockedCount ? (tone === 'red' ? 'text-hidra-red' : 'text-hidra-green') : 'text-hidra-text-dim',
+              i < lockedCount && glow && (tone === 'red' ? 'hacker-glow-red' : 'hacker-glow'),
             )}
           >
             {c}

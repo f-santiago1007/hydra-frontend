@@ -17,8 +17,10 @@ const NETWORK_DELAY_MS = 500
 
 const DEMO_EMAIL = 'admin@hidra.io'
 const DEMO_PASSWORD = 'hidra123'
-const DEMO_MFA_CODE = '123456'
 const DEMO_NAME = 'Admin'
+
+/** Shared by MFA, signup confirmation and password reset — one code to remember while demoing. */
+const DEMO_CODE = '123456'
 
 function delay<T>(value: T, ms = NETWORK_DELAY_MS): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(value), ms))
@@ -40,18 +42,15 @@ export const mockAuthApi = {
     }
 
     if (MFA_ENABLED) {
-      return delay({ mfaRequired: true, mfaToken: genToken('mfa') })
+      return delay({ mfaRequired: true })
     }
 
     return delay({ token: genToken('session'), user: { name: DEMO_NAME, email: DEMO_EMAIL } })
   },
 
-  async verifyMfa(mfaToken: string, code: string): Promise<MfaVerifyResult> {
-    if (!mfaToken) {
-      return delayedError(t('error.mfaExpired'), 0)
-    }
-    if (code.trim() !== DEMO_MFA_CODE) {
-      return delayedError(t('error.mfaInvalid'))
+  async verifyMfa(code: string): Promise<MfaVerifyResult> {
+    if (code.trim() !== DEMO_CODE) {
+      return delayedError(t('error.invalidCode'))
     }
     return delay({ token: genToken('session'), user: { name: DEMO_NAME, email: DEMO_EMAIL } })
   },
@@ -63,9 +62,27 @@ export const mockAuthApi = {
     return delay({ ok: true })
   },
 
+  async confirmSignUp(_email: string, code: string): Promise<void> {
+    if (code.trim() !== DEMO_CODE) {
+      return delayedError(t('error.invalidCode'))
+    }
+    await delay(undefined)
+  },
+
+  async resendSignUpCode(_email: string): Promise<void> {
+    await delay(undefined)
+  },
+
   async requestPasswordReset(_email: string): Promise<PasswordResetResult> {
     // Always resolves the same way regardless of whether the e-mail is
     // registered, so the response can't be used to enumerate accounts.
     return delay({ ok: true })
+  },
+
+  async confirmPasswordReset(_email: string, code: string, _newPassword: string): Promise<void> {
+    if (code.trim() !== DEMO_CODE) {
+      return delayedError(t('error.invalidCode'))
+    }
+    await delay(undefined)
   },
 }

@@ -29,13 +29,24 @@ export function CardHeader({
   )
 }
 
-export function Label({ children, htmlFor }: PropsWithChildren<{ htmlFor?: string }>) {
+export function Label({
+  children,
+  htmlFor,
+  className,
+}: PropsWithChildren<{ htmlFor?: string; className?: string }>) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-medium text-hidra-text-dim">
+    <label htmlFor={htmlFor} className={className ?? 'mb-1.5 block text-xs font-medium text-hidra-text-dim'}>
       {children}
     </label>
   )
 }
+
+/**
+ * Wider gap than the default `Label`, for the section titles above the
+ * params/headers/auth/body panels — matches the `space-y-4` rhythm of the
+ * rows below them instead of the tighter spacing plain field labels use.
+ */
+export const sectionLabelClass = 'mb-4 block text-xs font-medium text-hidra-text-dim'
 
 export function ErrorText({ children }: PropsWithChildren) {
   if (!children) return null

@@ -10,8 +10,8 @@ function emptyConfig(): TestConfig {
   return {
     targetUrl: '',
     method: 'GET',
-    headers: [{ id: crypto.randomUUID(), key: '', value: '' }],
-    queryParams: [{ id: crypto.randomUUID(), key: '', value: '' }],
+    headers: [{ id: crypto.randomUUID(), key: '', value: '', enabled: true }],
+    queryParams: [{ id: crypto.randomUUID(), key: '', value: '', enabled: true }],
     auth: {
       type: 'none',
       basic: { username: '', password: '' },

@@ -10,7 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@headlessui/react": "^2.2.10",
+    "@radix-ui/react-navigation-menu": "^1.2.22",
     "@tailwindcss/vite": "^4.3.3",
+    "aws-amplify": "^6.20.0",
     "axios": "^1.19.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.31.0",

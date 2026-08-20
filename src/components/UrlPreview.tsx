@@ -8,7 +8,7 @@ const COPIED_FEEDBACK_MS = 1_500
 
 /** Appends non-empty query params to the URL, URL-encoding both sides. */
 export function buildPreviewUrl(targetUrl: string, queryParams: QueryParamKV[]): string {
-  const pairs = queryParams.filter((p) => p.key.trim() !== '')
+  const pairs = queryParams.filter((p) => p.enabled && p.key.trim() !== '')
   if (pairs.length === 0) return targetUrl
 
   const query = pairs

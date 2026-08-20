@@ -2,7 +2,8 @@ import clsx from 'clsx'
 import type { AuthConfig, AuthType } from '../api/types'
 import { t, type TranslationKey } from '../i18n'
 import { MAX_INPUT_LENGTH } from '../constants'
-import { Label, inputClass } from './ui'
+import { Label, inputClass, sectionLabelClass } from './ui'
+import { Select } from './Select'
 import { Toggle } from './Toggle'
 
 const AUTH_TYPES: AuthType[] = ['none', 'bearer', 'basic', 'apiKey', 'awsIam']
@@ -34,19 +35,15 @@ export function AuthPanel({ auth, onChange }: AuthPanelProps) {
   return (
     <div className="space-y-4">
       <div>
-        <Label htmlFor="authType">{t('setup.auth.type')}</Label>
-        <select
+        <Label htmlFor="authType" className={sectionLabelClass}>
+          {t('setup.auth.type')}
+        </Label>
+        <Select<AuthType>
           id="authType"
-          className={inputClass}
           value={auth.type}
-          onChange={(e) => setType(e.target.value as AuthType)}
-        >
-          {AUTH_TYPES.map((type) => (
-            <option key={type} value={type}>
-              {t(AUTH_TYPE_LABELS[type])}
-            </option>
-          ))}
-        </select>
+          onChange={setType}
+          options={AUTH_TYPES.map((type) => ({ value: type, label: t(AUTH_TYPE_LABELS[type]) }))}
+        />
       </div>
 
       {auth.type === 'none' && (

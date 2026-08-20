@@ -3,9 +3,11 @@ import { Navigate } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 
 export function RequireAuth({ children }: PropsWithChildren) {
-  const token = useAuthStore((s) => s.token)
+  // `AuthGate` has already resolved bootstrap by the time any route mounts,
+  // so `status` is never `'unknown'` here.
+  const status = useAuthStore((s) => s.status)
 
-  if (!token) {
+  if (status !== 'authenticated') {
     // The attempted path is intentionally not carried over: signing in always
     // lands on the home screen (see POST_LOGIN_ROUTE in LoginPage).
     return <Navigate to="/login" replace />

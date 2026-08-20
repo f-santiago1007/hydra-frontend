@@ -10,10 +10,11 @@ import type { HttpMethod, LoadType } from '../api/types'
 import { AuthPanel } from '../components/AuthPanel'
 import { HeaderList } from '../components/HeaderList'
 import { QueryParamList } from '../components/QueryParamList'
+import { Select } from '../components/Select'
 import { Tabs, type TabDef } from '../components/Tabs'
 import { Toggle } from '../components/Toggle'
 import { UrlPreview } from '../components/UrlPreview'
-import { Card, ErrorText, Label, btnPrimary, inputClass, inputClassWithError } from '../components/ui'
+import { Card, ErrorText, Label, btnPrimary, inputClassWithError } from '../components/ui'
 
 const METHODS: HttpMethod[] = ['GET', 'POST', 'PUT', 'DELETE']
 
@@ -77,7 +78,7 @@ export function SetupPage() {
     }
     // Header injection: a CR/LF smuggled into a name or value would let the
     // request be split and extra headers forged downstream.
-    const named = config.headers.filter((h) => h.key.trim() !== '')
+    const named = config.headers.filter((h) => h.enabled && h.key.trim() !== '')
     if (named.some((h) => !isValidHeaderName(h.key.trim()))) {
       e.headers = t('setup.error.headerName')
     } else if (named.some((h) => hasControlChars(h.value))) {
@@ -170,18 +171,13 @@ export function SetupPage() {
                 </div>
                 <div>
                   <Label htmlFor="method">{t('setup.httpMethod')}</Label>
-                  <select
+                  <Select<HttpMethod>
                     id="method"
-                    className={inputClass}
                     value={config.method}
-                    onChange={(e) => setConfig({ method: e.target.value as HttpMethod })}
-                  >
-                    {METHODS.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(method) => setConfig({ method })}
+                    options={METHODS.map((m) => ({ value: m, label: m }))}
+                    buttonClassName="font-mono font-semibold"
+                  />
                 </div>
               </div>
 
@@ -213,13 +209,10 @@ export function SetupPage() {
 
             <div className={PANEL_CLASS}>
               {activeTab === 'params' && (
-                <div>
-                  <Label>{t('setup.queryParams')}</Label>
-                  <QueryParamList
-                    params={config.queryParams}
-                    onChange={(queryParams) => setConfig({ queryParams })}
-                  />
-                </div>
+                <QueryParamList
+                  params={config.queryParams}
+                  onChange={(queryParams) => setConfig({ queryParams })}
+                />
               )}
 
               {activeTab === 'auth' && (
@@ -228,7 +221,6 @@ export function SetupPage() {
 
               {activeTab === 'headers' && (
                 <div>
-                  <Label>{t('setup.customHeaders')}</Label>
                   <HeaderList headers={config.headers} onChange={(headers) => setConfig({ headers })} />
                   <ErrorText>{showError('headers')}</ErrorText>
                 </div>
@@ -236,8 +228,8 @@ export function SetupPage() {
 
               {activeTab === 'body' && (
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <Label>
+                  <div className="mb-4 flex items-center justify-between">
+                    <Label className="block text-xs font-medium text-hidra-text-dim">
                       <span className="inline-flex items-center gap-1.5">
                         <Braces size={12} /> {t('setup.requestBody')}
                       </span>
@@ -257,7 +249,7 @@ export function SetupPage() {
                     maxLength={MAX_INPUT_LENGTH}
                     className={clsx(
                       inputClassWithError(Boolean(showError('body'))),
-                      'font-mono text-xs leading-relaxed',
+                      'resize-none font-mono text-xs leading-relaxed',
                     )}
                     placeholder={'{\n  "email": "user@example.com"\n}'}
                     value={config.body}

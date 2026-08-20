@@ -30,11 +30,22 @@
   --color-hidra-blue: #2fd4ff;
   --color-hidra-blue-bg: rgba(47, 212, 255, 0.08);
 
+  /* shadcn chart palette — aliases of the tokens above, kept separate so
+     chart series can be recolored without touching the semantic tokens. */
+  --color-chart-1: #39ff14;
+  --color-chart-2: #2fd4ff;
+  --color-chart-3: #ffb020;
+  --color-chart-4: #ff2b45;
+  --color-chart-5: #8b5cf6;
+
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 10px;
 
   --animate-pulse-glow: pulse-glow 2s ease-in-out infinite;
+  --animate-nav-in: nav-in 150ms ease-out;
+  --animate-nav-out: nav-out 100ms ease-in;
+  --animate-mascot-float: mascot-float 4s ease-in-out infinite;
 }
 
 @keyframes pulse-glow {
@@ -44,6 +55,38 @@
   }
   50% {
     opacity: 0.5;
+  }
+}
+
+@keyframes mascot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes nav-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nav-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
   }
 }
 
@@ -79,6 +122,10 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
+    animation: none;
+  }
+
+  .animate-mascot-float {
     animation: none;
   }
 }
@@ -153,10 +200,27 @@
 }
 
 @layer components {
+  /* Keeps the tab bar scrollable on overflow (e.g. narrow viewports) without
+     showing a visible scrollbar track under the tabs. */
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
   .hacker-glow {
     text-shadow:
       0 0 6px rgba(57, 255, 20, 0.65),
       0 0 16px rgba(57, 255, 20, 0.3);
+  }
+
+  .hacker-glow-red {
+    text-shadow:
+      0 0 6px rgba(255, 43, 69, 0.65),
+      0 0 16px rgba(255, 43, 69, 0.3);
   }
 
   /* Range slider. The filled portion of the WebKit track is painted from the

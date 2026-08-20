@@ -63,9 +63,15 @@ export function HomePage() {
     <div className="space-y-8">
       <div>
         <h1 className="font-mono text-xl font-bold text-hidra-text">
-          {user?.name ? t('home.welcome', { name: user.name }) : t('home.welcomeNoName')}
+          {user?.name ? (
+            <>
+              {t('home.welcome')} <span className="text-hidra-green">{user.name}</span>
+            </>
+          ) : (
+            t('home.welcomeNoName')
+          )}
         </h1>
-        <p className="mt-1 text-sm text-hidra-text-dim">{t('home.subtitle')}</p>
+        <p className="mt-3 max-w-2xl text-sm text-hidra-text-muted">{t('home.explanation')}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
