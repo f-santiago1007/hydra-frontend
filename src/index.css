@@ -46,6 +46,11 @@
   --animate-nav-in: nav-in 150ms ease-out;
   --animate-nav-out: nav-out 100ms ease-in;
   --animate-mascot-float: mascot-float 4s ease-in-out infinite;
+  --animate-hovercard-in-right: hovercard-in-right 150ms ease-out;
+  --animate-hovercard-in-left: hovercard-in-left 150ms ease-out;
+  --animate-hovercard-out: hovercard-out 100ms ease-in;
+  --animate-collapsible-down: collapsible-down 200ms ease-out;
+  --animate-collapsible-up: collapsible-up 160ms ease-in;
 }
 
 @keyframes pulse-glow {
@@ -90,6 +95,65 @@
   }
 }
 
+/* Hover card expands sideways out of the field it's anchored to, so it
+   slides in from the trigger's edge instead of the top-down nav-in motion. */
+@keyframes hovercard-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes hovercard-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes hovercard-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+/* Collapsible sections. Radix measures the panel and exposes its height as a
+   custom property, which is what makes an `auto`-height section animatable. */
+@keyframes collapsible-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes collapsible-up {
+  from {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
 /* Route cross-fade, driven by React Router's `viewTransition` navigation option
    (see LoginPage). Slower than the UA default and paired with a small rise, so
    arriving at the app shell reads as a settle rather than a cut. Browsers
@@ -126,6 +190,13 @@
   }
 
   .animate-mascot-float {
+    animation: none;
+  }
+
+  /* Unlayered, so it outranks the Tailwind utility that sets the animation
+     no matter how specific that utility's selector is. Radix unmounts the
+     panel once it sees no running animation, so the section simply snaps. */
+  [data-slot='collapsible-content'] {
     animation: none;
   }
 }
@@ -221,84 +292,5 @@
     text-shadow:
       0 0 6px rgba(255, 43, 69, 0.65),
       0 0 16px rgba(255, 43, 69, 0.3);
-  }
-
-  /* Range slider. The filled portion of the WebKit track is painted from the
-     `--range-progress` percentage the component sets inline; Firefox gets the
-     same effect for free via ::-moz-range-progress. */
-  .range-slider {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 20px;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  .range-slider:focus {
-    outline: none;
-  }
-
-  .range-slider::-webkit-slider-runnable-track {
-    height: 6px;
-    border-radius: 999px;
-    background:
-      linear-gradient(var(--color-hidra-green-solid), var(--color-hidra-green-solid)) 0 / var(--range-progress, 0%)
-        100% no-repeat,
-      var(--color-hidra-panel-alt);
-    box-shadow: inset 0 0 0 1px var(--color-hidra-border);
-  }
-
-  .range-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    margin-top: -5px;
-    height: 16px;
-    width: 16px;
-    border-radius: 999px;
-    background: var(--color-hidra-green);
-    box-shadow:
-      0 0 0 1px var(--color-hidra-green-dim),
-      0 0 8px rgba(57, 255, 20, 0.35);
-    transition: box-shadow 150ms ease;
-  }
-
-  .range-slider:hover::-webkit-slider-thumb,
-  .range-slider:focus-visible::-webkit-slider-thumb {
-    box-shadow:
-      0 0 0 4px var(--color-hidra-green-bg),
-      0 0 14px rgba(57, 255, 20, 0.6);
-  }
-
-  .range-slider::-moz-range-track {
-    height: 6px;
-    border-radius: 999px;
-    background: var(--color-hidra-panel-alt);
-    box-shadow: inset 0 0 0 1px var(--color-hidra-border);
-  }
-
-  .range-slider::-moz-range-progress {
-    height: 6px;
-    border-radius: 999px;
-    background: var(--color-hidra-green-solid);
-  }
-
-  .range-slider::-moz-range-thumb {
-    height: 16px;
-    width: 16px;
-    border: none;
-    border-radius: 999px;
-    background: var(--color-hidra-green);
-    box-shadow:
-      0 0 0 1px var(--color-hidra-green-dim),
-      0 0 8px rgba(57, 255, 20, 0.35);
-    transition: box-shadow 150ms ease;
-  }
-
-  .range-slider:hover::-moz-range-thumb,
-  .range-slider:focus-visible::-moz-range-thumb {
-    box-shadow:
-      0 0 0 4px var(--color-hidra-green-bg),
-      0 0 14px rgba(57, 255, 20, 0.6);
   }
 }

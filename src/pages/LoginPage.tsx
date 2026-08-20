@@ -138,12 +138,6 @@ function CredentialsStep() {
           {t('login.createAccount')}
         </Link>
       </p>
-
-      <p className="text-center text-xs text-hidra-text-muted">
-        {t('login.demoCredentials')}{' '}
-        <span className="font-mono text-hidra-text-dim">admin@hidra.io</span> /{' '}
-        <span className="font-mono text-hidra-text-dim">hidra123</span>
-      </p>
     </form>
   )
 }

@@ -57,6 +57,9 @@ export interface TestConfig {
   auth: AuthConfig
   body: string
   vus: number
+  /** Seconds spent ramping from 0 up to `vus`; the rest of `duration` holds at `vus`. */
+  rampUp: number
+  /** Total run length in seconds, ramp included. */
   duration: number
   type: LoadType
 }

@@ -9,6 +9,8 @@ import { resolveAuthError } from '../api/cognitoErrors'
 import { t } from '../i18n'
 import { MAX_INPUT_LENGTH } from '../constants'
 import { AuthShell } from '../components/AuthShell'
+import { PasswordRequirementsList, isPasswordValid } from '../components/PasswordRequirements'
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '../components/ui/hover-card'
 import { ErrorText, Label, btnPrimary, inputClassWithError } from '../components/ui'
 
 function EmailStep({ onRequested }: { onRequested: (email: string) => void }) {
@@ -98,6 +100,7 @@ function ResetStep({ email }: { email: string }) {
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [passwordFocused, setPasswordFocused] = useState(false)
   const [submitAttempted, setSubmitAttempted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -107,7 +110,7 @@ function ResetStep({ email }: { email: string }) {
     const e: Record<string, string> = {}
     if (code.trim().length !== 6) e.code = t('validation.required')
     if (!newPassword) e.newPassword = t('validation.required')
-    else if (newPassword.length < 8) e.newPassword = t('validation.minPassword')
+    else if (!isPasswordValid(newPassword)) e.newPassword = t('validation.passwordRequirements')
     if (!confirmPassword) e.confirmPassword = t('validation.required')
     else if (confirmPassword !== newPassword) e.confirmPassword = t('validation.passwordMismatch')
     return e
@@ -186,31 +189,44 @@ function ResetStep({ email }: { email: string }) {
 
       <div>
         <Label htmlFor="new-password">{t('forgot.newPassword')}</Label>
-        <div className="relative">
-          <Lock
-            size={16}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-hidra-text-muted"
-          />
-          <input
-            id="new-password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            maxLength={MAX_INPUT_LENGTH}
-            className={clsx(inputClassWithError(Boolean(showError('newPassword'))), 'pl-9 pr-9')}
-            placeholder={t('signup.passwordPlaceholder')}
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((v) => !v)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-hidra-text-muted hover:text-hidra-text-dim"
-            aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}
-            tabIndex={-1}
-          >
-            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-          </button>
-        </div>
+        <HoverCard open={passwordFocused} onOpenChange={() => {}}>
+          <HoverCardTrigger asChild>
+            <div
+              className="relative"
+              onFocus={() => setPasswordFocused(true)}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) setPasswordFocused(false)
+              }}
+            >
+              <Lock
+                size={16}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-hidra-text-muted"
+              />
+              <input
+                id="new-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                maxLength={MAX_INPUT_LENGTH}
+                className={clsx(inputClassWithError(Boolean(showError('newPassword'))), 'pl-9 pr-9')}
+                placeholder={t('signup.passwordPlaceholder')}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-hidra-text-muted hover:text-hidra-text-dim"
+                aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}
+                tabIndex={-1}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </HoverCardTrigger>
+          <HoverCardContent>
+            <PasswordRequirementsList password={newPassword} />
+          </HoverCardContent>
+        </HoverCard>
         <ErrorText>{showError('newPassword')}</ErrorText>
       </div>
 

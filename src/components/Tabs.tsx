@@ -25,7 +25,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, variant = 'under
       role="tablist"
       className={clsx(
         'scrollbar-none flex shrink-0 gap-1 overflow-x-auto border-b border-hidra-border-soft',
-        solid ? 'p-2' : 'px-2',
+        solid ? 'p-1.5' : 'px-2',
       )}
     >
       {tabs.map((tab) => {

@@ -1,18 +1,18 @@
-import { useMemo, useState, type CSSProperties, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Braces, Crosshair, KeyRound, ListFilter, Rocket, Rows3, Target } from 'lucide-react'
 import clsx from 'clsx'
-import { locale, t } from '../i18n'
+import { t } from '../i18n'
 import { hasControlChars, isValidHeaderName } from '../constants'
 import { MAX_INPUT_LENGTH } from '../constants'
 import { useTestStore } from '../store/testStore'
-import type { HttpMethod, LoadType } from '../api/types'
+import type { HttpMethod } from '../api/types'
 import { AuthPanel } from '../components/AuthPanel'
 import { HeaderList } from '../components/HeaderList'
+import { LoadProfilePanel, VUS_MAX, VUS_MIN } from '../components/LoadProfilePanel'
 import { QueryParamList } from '../components/QueryParamList'
 import { Select } from '../components/Select'
 import { Tabs, type TabDef } from '../components/Tabs'
-import { Toggle } from '../components/Toggle'
 import { UrlPreview } from '../components/UrlPreview'
 import { Card, ErrorText, Label, btnPrimary, inputClassWithError } from '../components/ui'
 
@@ -21,11 +21,13 @@ const METHODS: HttpMethod[] = ['GET', 'POST', 'PUT', 'DELETE']
 type MainTab = 'target' | 'load'
 type TargetTab = 'params' | 'auth' | 'headers' | 'body'
 
-/** The card's tab content fills whatever space is left in the viewport and scrolls internally, so the page itself never grows. */
-const PANEL_CLASS = 'min-h-0 flex-1 overflow-y-auto p-5'
-
-const VUS_MIN = 1
-const VUS_MAX = 10_000
+/**
+ * The card's tab content fills whatever space is left in the viewport and
+ * scrolls internally, so the page itself never grows. Every pixel of chrome
+ * around the card is height this panel does not get, which is why the gaps
+ * below are tighter than the app's usual rhythm.
+ */
+const PANEL_CLASS = 'min-h-0 flex-1 overflow-y-auto px-4 py-3'
 
 function isValidUrl(value: string) {
   try {
@@ -73,6 +75,12 @@ export function SetupPage() {
     if (!Number.isFinite(config.duration) || config.duration <= 0) {
       e.duration = t('setup.error.duration')
     }
+    // The ramp is carved out of the total duration, so it can never outlast it.
+    if (!Number.isFinite(config.rampUp) || config.rampUp < 0) {
+      e.rampUp = t('setup.error.rampUpMin')
+    } else if (Number.isFinite(config.duration) && config.rampUp > config.duration) {
+      e.rampUp = t('setup.error.rampUpMax')
+    }
     if (bodyJsonError) {
       e.body = bodyJsonError
     }
@@ -89,12 +97,6 @@ export function SetupPage() {
 
   const showError = (field: string) => (touched[field] || submitAttempted) && errors[field]
 
-  // Drives the filled portion of the slider track (see `.range-slider` in index.css)
-  const vusProgress = useMemo(() => {
-    const clamped = Math.min(Math.max(config.vus || VUS_MIN, VUS_MIN), VUS_MAX)
-    return ((clamped - VUS_MIN) / (VUS_MAX - VUS_MIN)) * 100
-  }, [config.vus])
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setSubmitAttempted(true)
@@ -103,7 +105,7 @@ export function SetupPage() {
         setMainTab('target')
         if (errors.headers) setActiveTab('headers')
         else if (errors.body) setActiveTab('body')
-      } else if (errors.vus || errors.duration) {
+      } else if (errors.vus || errors.rampUp || errors.duration) {
         setMainTab('load')
       }
       return
@@ -121,7 +123,7 @@ export function SetupPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex h-full flex-col gap-6">
+    <form onSubmit={handleSubmit} className="flex h-full flex-col gap-4">
       <div className="shrink-0">
         <h1 className="flex items-center gap-2 text-xl font-bold text-hidra-text">
           <Crosshair className="text-hidra-green" size={22} />
@@ -147,14 +149,16 @@ export function SetupPage() {
                 value: 'load',
                 label: t('setup.load.title'),
                 icon: <Rocket size={16} />,
-                hasError: Boolean(showError('vus') || showError('duration')),
+                hasError: Boolean(
+                  showError('vus') || showError('rampUp') || showError('duration'),
+                ),
               },
             ] satisfies TabDef<MainTab>[]
           }
         />
         {mainTab === 'target' && (
           <div className="flex min-h-0 flex-1 flex-col">
-            <div className="shrink-0 space-y-4 border-b border-hidra-border-soft p-5">
+            <div className="shrink-0 space-y-4 border-b border-hidra-border-soft p-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_140px]">
                 <div>
                   <Label htmlFor="targetUrl">{t('setup.targetUrl')}</Label>
@@ -264,84 +268,24 @@ export function SetupPage() {
         )}
 
         {mainTab === 'load' && (
-          <div className={clsx(PANEL_CLASS, 'space-y-5')}>
-            <div>
-              <Label>{t('setup.loadType')}</Label>
-              <Toggle<LoadType>
-                value={config.type}
-                onChange={(type) => setConfig({ type })}
-                options={[
-                  {
-                    value: 'API',
-                    label: t('setup.loadType.api'),
-                    description: t('setup.loadType.apiDescription'),
-                  },
-                  {
-                    value: 'BROWSER',
-                    label: t('setup.loadType.browser'),
-                    description: t('setup.loadType.browserDescription'),
-                  },
-                ]}
-              />
-            </div>
-
-            <div>
-              <div className="mb-2 flex items-center justify-between">
-                <Label htmlFor="vus">{t('setup.vus')}</Label>
-                <span className="rounded-md border border-hidra-green-dim/40 bg-hidra-green-bg px-2 py-0.5 font-mono text-xs font-bold text-hidra-green">
-                  {config.vus.toLocaleString(locale)}
-                </span>
-              </div>
-              <input
-                id="vus-slider"
-                aria-label={t('setup.vusSlider')}
-                type="range"
-                min={VUS_MIN}
-                max={VUS_MAX}
-                step={1}
-                value={config.vus}
-                onChange={(e) => setConfig({ vus: Number(e.target.value) })}
-                className="range-slider"
-                style={{ '--range-progress': `${vusProgress}%` } as CSSProperties}
-              />
-              <div className="flex items-center justify-between font-mono text-[0.65rem] text-hidra-text-muted">
-                <span>{VUS_MIN}</span>
-                <span>{VUS_MAX.toLocaleString()}</span>
-              </div>
-              <div className="mt-3 flex items-center gap-3">
-                <input
-                  id="vus"
-                  type="number"
-                  min={VUS_MIN}
-                  max={VUS_MAX}
-                  className={clsx(inputClassWithError(Boolean(showError('vus'))), 'w-32! font-mono')}
-                  value={config.vus}
-                  onChange={(e) => setConfig({ vus: Number(e.target.value) })}
-                  onBlur={() => setTouched((prev) => ({ ...prev, vus: true }))}
-                />
-                <span className="text-xs text-hidra-text-muted">{t('setup.vusUnit')}</span>
-              </div>
-              <ErrorText>{showError('vus')}</ErrorText>
-            </div>
-
-            <div>
-              <Label htmlFor="duration">{t('setup.duration')}</Label>
-              <input
-                id="duration"
-                type="number"
-                min={1}
-                className={clsx(inputClassWithError(Boolean(showError('duration'))), 'w-40! font-mono')}
-                value={config.duration}
-                onChange={(e) => setConfig({ duration: Number(e.target.value) })}
-                onBlur={() => setTouched((prev) => ({ ...prev, duration: true }))}
-              />
-              <ErrorText>{showError('duration')}</ErrorText>
-            </div>
+          <div className={PANEL_CLASS}>
+            <LoadProfilePanel
+              vus={config.vus}
+              rampUp={config.rampUp}
+              duration={config.duration}
+              onChange={setConfig}
+              errors={{
+                vus: showError('vus') || undefined,
+                rampUp: showError('rampUp') || undefined,
+                duration: showError('duration') || undefined,
+              }}
+              onBlur={(field) => setTouched((prev) => ({ ...prev, [field]: true }))}
+            />
           </div>
         )}
       </Card>
 
-      <div className="sticky bottom-0 -mx-6 flex shrink-0 items-center justify-between border-t border-hidra-border bg-hidra-bg/95 px-6 py-4 backdrop-blur">
+      <div className="sticky bottom-0 -mx-6 flex shrink-0 items-center justify-between border-t border-hidra-border bg-hidra-bg/95 px-6 py-3 backdrop-blur">
         <p className="hidden text-xs text-hidra-red sm:block">
           {Object.keys(errors).length > 0 && submitAttempted
             ? t('setup.fixFields')

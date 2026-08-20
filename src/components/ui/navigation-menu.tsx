@@ -104,9 +104,13 @@ export function NavigationMenuContent({
 const itemLayout =
   'flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm outline-none transition-colors'
 
+/* Dropdown rows light up green on hover and on keyboard focus, matching the
+ * option highlight in `components/Select`. `danger` keeps its own red tint:
+ * a destructive row shouldn't read as the affirmative colour. */
 const itemTone = {
-  default: 'text-hidra-text hover:bg-hidra-panel-alt focus-visible:bg-hidra-panel-alt',
-  active: 'text-hidra-green hover:bg-hidra-panel-alt focus-visible:bg-hidra-panel-alt',
+  default:
+    'text-hidra-text hover:bg-hidra-green-bg hover:text-hidra-green focus-visible:bg-hidra-green-bg focus-visible:text-hidra-green',
+  active: 'text-hidra-green hover:bg-hidra-green-bg focus-visible:bg-hidra-green-bg',
   danger: 'text-hidra-red hover:bg-hidra-red-bg focus-visible:bg-hidra-red-bg',
 } as const
 

@@ -101,7 +101,7 @@ function completeTest(test: RunningTest, finalStatus: TestStatus) {
   test.status = finalStatus
   test.logs = [
     ...test.logs,
-    `[${nowStamp()}] Test ${finalStatus === 'COMPLETED' ? 'completed' : 'aborted'}. Lambdas torn down.`,
+    `[${nowStamp()}] Test ${finalStatus === 'COMPLETED' ? 'completed' : 'aborted'}. Agents torn down.`,
   ]
 
   history.unshift({
@@ -122,7 +122,7 @@ function tick(test: RunningTest) {
     test.status = 'RUNNING'
     test.logs = [
       ...test.logs,
-      `[${nowStamp()}] Lambda swarm provisioned. Striking ${test.config.method} ${test.config.targetUrl} with ${test.config.vus} VUs`,
+      `[${nowStamp()}] Test agents provisioned. Striking ${test.config.method} ${test.config.targetUrl} with ${test.config.vus} VUs`,
     ]
   }
 
@@ -220,7 +220,7 @@ export const mockApi = {
       tpsSeries: [],
       latencySeries: [],
       statusCodes: { '2xx': 0, '4xx': 0, '5xx': 0 },
-      logs: [`[${nowStamp()}] Test ${testId} queued. Provisioning Lambda fleet across regions...`],
+      logs: [`[${nowStamp()}] Test ${testId} queued. Provisioning agent fleet across regions...`],
       intervalId: null,
     }
     test.intervalId = setInterval(() => tick(test), TICK_MS)

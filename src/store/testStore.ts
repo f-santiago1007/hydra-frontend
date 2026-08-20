@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { mockApi } from '../api/mockApi'
 import type { HistoryEntry, MetricsResponse, TestConfig, TestStatus } from '../api/types'
 import { t } from '../i18n'
-import { clampText } from '../constants'
+import { clampNumberInput, clampText } from '../constants'
 
 const POLL_INTERVAL_MS = 2_000
 
@@ -21,20 +21,25 @@ function emptyConfig(): TestConfig {
     },
     body: '',
     vus: 50,
+    rampUp: 10,
     duration: 60,
     type: 'API',
   }
 }
 
 /**
- * Second enforcement point for the field ceiling. The `maxLength` attributes on
- * the inputs cover normal typing and pasting, but they live in the DOM and can
- * be removed from devtools; nothing reaches the API layer without passing here.
+ * Second enforcement point for the field ceilings. The `maxLength` attributes
+ * and the digit caps on the numeric inputs cover normal typing and pasting, but
+ * they live in the DOM and can be removed from devtools; nothing reaches the API
+ * layer without passing here.
  */
 function clampConfig(patch: Partial<TestConfig>): Partial<TestConfig> {
   const next: Partial<TestConfig> = { ...patch }
   if (next.targetUrl !== undefined) next.targetUrl = clampText(next.targetUrl)
   if (next.body !== undefined) next.body = clampText(next.body)
+  if (next.vus !== undefined) next.vus = clampNumberInput(next.vus)
+  if (next.rampUp !== undefined) next.rampUp = clampNumberInput(next.rampUp)
+  if (next.duration !== undefined) next.duration = clampNumberInput(next.duration)
   if (next.headers !== undefined) {
     next.headers = next.headers.map((h) => ({
       ...h,

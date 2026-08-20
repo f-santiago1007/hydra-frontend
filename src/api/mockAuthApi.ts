@@ -15,10 +15,6 @@ export const MFA_ENABLED = import.meta.env.VITE_MFA_ENABLED === 'true'
 
 const NETWORK_DELAY_MS = 500
 
-const DEMO_EMAIL = 'admin@hidra.io'
-const DEMO_PASSWORD = 'hidra123'
-const DEMO_NAME = 'Admin'
-
 /** Shared by MFA, signup confirmation and password reset — one code to remember while demoing. */
 const DEMO_CODE = '123456'
 
@@ -35,9 +31,15 @@ function genToken(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 10)}${Math.random().toString(36).slice(2, 10)}`
 }
 
+/** No real user store behind the mock — any well-formed e-mail "logs in", named after its local part. */
+function nameFromEmail(email: string) {
+  const local = email.trim().split('@')[0] ?? ''
+  return local.charAt(0).toUpperCase() + local.slice(1)
+}
+
 export const mockAuthApi = {
   async login(email: string, password: string): Promise<LoginResult> {
-    if (email.trim().toLowerCase() !== DEMO_EMAIL || password !== DEMO_PASSWORD) {
+    if (!email.trim() || !password) {
       return delayedError(t('error.invalidCredentials'))
     }
 
@@ -45,20 +47,17 @@ export const mockAuthApi = {
       return delay({ mfaRequired: true })
     }
 
-    return delay({ token: genToken('session'), user: { name: DEMO_NAME, email: DEMO_EMAIL } })
+    return delay({ token: genToken('session'), user: { name: nameFromEmail(email), email: email.trim().toLowerCase() } })
   },
 
   async verifyMfa(code: string): Promise<MfaVerifyResult> {
     if (code.trim() !== DEMO_CODE) {
       return delayedError(t('error.invalidCode'))
     }
-    return delay({ token: genToken('session'), user: { name: DEMO_NAME, email: DEMO_EMAIL } })
+    return delay({ token: genToken('session'), user: { name: 'Demo', email: 'demo@hidra.io' } })
   },
 
-  async register(_name: string, email: string, _password: string): Promise<RegisterResult> {
-    if (email.trim().toLowerCase() === DEMO_EMAIL) {
-      return delayedError(t('error.emailTaken'))
-    }
+  async register(_name: string, _email: string, _password: string): Promise<RegisterResult> {
     return delay({ ok: true })
   },
 
